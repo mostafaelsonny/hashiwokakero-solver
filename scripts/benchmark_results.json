@@ -1,0 +1,1954 @@
+{
+  "benchmarks": {
+    "P1_3x3": {
+      "meta": {
+        "name": "P1_3x3",
+        "description": "3x3 Canonical Reference (4 islands, unique solution [1,1,1,1])",
+        "expected_solvable": true,
+        "puzzle": {
+          "rows": 3,
+          "cols": 3,
+          "islands": [
+            {
+              "id": "A",
+              "row": 0,
+              "col": 0,
+              "required_bridges": 2
+            },
+            {
+              "id": "B",
+              "row": 0,
+              "col": 2,
+              "required_bridges": 2
+            },
+            {
+              "id": "C",
+              "row": 2,
+              "col": 0,
+              "required_bridges": 2
+            },
+            {
+              "id": "D",
+              "row": 2,
+              "col": 2,
+              "required_bridges": 2
+            }
+          ]
+        }
+      },
+      "backtracking": {
+        "status": "SOLVED",
+        "solution": {
+          "bridge_counts": {
+            "E1": 1,
+            "E2": 1,
+            "E3": 1,
+            "E4": 1
+          }
+        },
+        "validation_report": {
+          "valid": true,
+          "degree_violations": [],
+          "crossings": [],
+          "connected_components": 1,
+          "invalid_values": []
+        },
+        "metrics": {
+          "runtime_ms": 0.09200000204145908,
+          "explored_states": 5,
+          "backtracks": 0,
+          "pruned_degree_upper": 0,
+          "pruned_degree_lower": 0,
+          "pruned_crossing": 0,
+          "algorithm": "backtracking"
+        }
+      },
+      "genetic": [
+        {
+          "seed": 42,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E3": 1,
+                "E4": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 0.5613000030280091,
+              "generations": 0,
+              "evaluations": 81,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E3": 1,
+                "E4": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 1.9815999985439703,
+              "generations": 1,
+              "evaluations": 200,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 777,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E3": 1,
+                "E4": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 0.476399996841792,
+              "generations": 0,
+              "evaluations": 69,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 1234,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E3": 1,
+                "E4": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 0.2832000027410686,
+              "generations": 0,
+              "evaluations": 25,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 9999,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E3": 1,
+                "E4": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 1.9500999987940304,
+              "generations": 1,
+              "evaluations": 200,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        }
+      ],
+      "memetic": [
+        {
+          "seed": 42,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E3": 1,
+                "E4": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 0.5269000030239113,
+              "generations": 0,
+              "evaluations": 81,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 0,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 0.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E3": 1,
+                "E4": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 0.7236000019474886,
+              "generations": 0,
+              "evaluations": 100,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 1,
+              "local_search_improvements": 1,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 777,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E3": 1,
+                "E4": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 0.48949999472824857,
+              "generations": 0,
+              "evaluations": 69,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 0,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 0.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 1234,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E3": 1,
+                "E4": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 0.317000005452428,
+              "generations": 0,
+              "evaluations": 25,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 0,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 0.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 9999,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E3": 1,
+                "E4": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 2.1634000004269183,
+              "generations": 1,
+              "evaluations": 200,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 2,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        }
+      ]
+    },
+    "P2_CROSSING": {
+      "meta": {
+        "name": "P2_CROSSING",
+        "description": "3x5 Crossing Fixture (4 islands, crossing perpendicular edges, unsatisfiable)",
+        "expected_solvable": false,
+        "puzzle": {
+          "rows": 3,
+          "cols": 5,
+          "islands": [
+            {
+              "id": "C",
+              "row": 0,
+              "col": 2,
+              "required_bridges": 1
+            },
+            {
+              "id": "A",
+              "row": 1,
+              "col": 0,
+              "required_bridges": 1
+            },
+            {
+              "id": "B",
+              "row": 1,
+              "col": 4,
+              "required_bridges": 1
+            },
+            {
+              "id": "D",
+              "row": 2,
+              "col": 2,
+              "required_bridges": 1
+            }
+          ]
+        }
+      },
+      "backtracking": {
+        "status": "UNSATISFIABLE",
+        "solution": null,
+        "validation_report": null,
+        "metrics": {
+          "runtime_ms": 0.03880000440403819,
+          "explored_states": 2,
+          "backtracks": 6,
+          "pruned_degree_upper": 2,
+          "pruned_degree_lower": 2,
+          "pruned_crossing": 1,
+          "algorithm": "backtracking"
+        }
+      },
+      "genetic": [
+        {
+          "seed": 42,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 123.26369999937015,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                1,
+                1
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 118.1118999957107,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                1,
+                1
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 777,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 120.92259999917587,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                1,
+                1
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 1234,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 124.63360000401735,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                1,
+                1
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 9999,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 131.11910000588978,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                1,
+                1
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        }
+      ],
+      "memetic": [
+        {
+          "seed": 42,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 136.3545999993221,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                1,
+                1
+              ],
+              "population_size": 100,
+              "local_search_calls": 202,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 144.58689999446506,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                1,
+                1
+              ],
+              "population_size": 100,
+              "local_search_calls": 202,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 777,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 132.39640000392683,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                1,
+                1
+              ],
+              "population_size": 100,
+              "local_search_calls": 202,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 1234,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 131.87530000141123,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                1,
+                1
+              ],
+              "population_size": 100,
+              "local_search_calls": 202,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 9999,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 134.0219999983674,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                1,
+                1
+              ],
+              "population_size": 100,
+              "local_search_calls": 202,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        }
+      ]
+    },
+    "DISCONNECTED_P1": {
+      "meta": {
+        "name": "DISCONNECTED_P1",
+        "description": "4x6 Disconnected Islands (4 islands, degree-satisfiable but 2 components, unsatisfiable)",
+        "expected_solvable": false,
+        "puzzle": {
+          "rows": 4,
+          "cols": 6,
+          "islands": [
+            {
+              "id": "A",
+              "row": 0,
+              "col": 0,
+              "required_bridges": 2
+            },
+            {
+              "id": "B",
+              "row": 0,
+              "col": 2,
+              "required_bridges": 2
+            },
+            {
+              "id": "C",
+              "row": 3,
+              "col": 3,
+              "required_bridges": 2
+            },
+            {
+              "id": "D",
+              "row": 3,
+              "col": 5,
+              "required_bridges": 2
+            }
+          ]
+        }
+      },
+      "backtracking": {
+        "status": "UNSATISFIABLE",
+        "solution": null,
+        "validation_report": null,
+        "metrics": {
+          "runtime_ms": 0.059799996961373836,
+          "explored_states": 3,
+          "backtracks": 6,
+          "pruned_degree_upper": 0,
+          "pruned_degree_lower": 4,
+          "pruned_crossing": 0,
+          "algorithm": "backtracking"
+        }
+      },
+      "genetic": [
+        {
+          "seed": 42,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 119.02499999996508,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                0,
+                1
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 122.9689999963739,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                0,
+                1
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 777,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 119.92679999821121,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                0,
+                1
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 1234,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 117.28610000136541,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                0,
+                1
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 9999,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 123.72139999934006,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                0,
+                1
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        }
+      ],
+      "memetic": [
+        {
+          "seed": 42,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 132.29670000146143,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                0,
+                1
+              ],
+              "population_size": 100,
+              "local_search_calls": 202,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 130.80079999781447,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                0,
+                1
+              ],
+              "population_size": 100,
+              "local_search_calls": 202,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 777,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 133.3535000012489,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                0,
+                1
+              ],
+              "population_size": 100,
+              "local_search_calls": 202,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 1234,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 130.27250000595814,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                0,
+                1
+              ],
+              "population_size": 100,
+              "local_search_calls": 202,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 9999,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 126.78040000173496,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                0,
+                1
+              ],
+              "population_size": 100,
+              "local_search_calls": 202,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        }
+      ]
+    },
+    "P3_5x5": {
+      "meta": {
+        "name": "P3_5x5",
+        "description": "5x5 Medium Benchmark (7 islands, 8 candidate edges, mixed single/double bridges)",
+        "expected_solvable": true,
+        "puzzle": {
+          "rows": 5,
+          "cols": 5,
+          "islands": [
+            {
+              "id": "A",
+              "row": 0,
+              "col": 0,
+              "required_bridges": 3
+            },
+            {
+              "id": "B",
+              "row": 0,
+              "col": 2,
+              "required_bridges": 3
+            },
+            {
+              "id": "C",
+              "row": 0,
+              "col": 4,
+              "required_bridges": 2
+            },
+            {
+              "id": "D",
+              "row": 2,
+              "col": 0,
+              "required_bridges": 2
+            },
+            {
+              "id": "E",
+              "row": 2,
+              "col": 2,
+              "required_bridges": 4
+            },
+            {
+              "id": "F",
+              "row": 2,
+              "col": 4,
+              "required_bridges": 2
+            },
+            {
+              "id": "G",
+              "row": 4,
+              "col": 2,
+              "required_bridges": 2
+            }
+          ]
+        }
+      },
+      "backtracking": {
+        "status": "SOLVED",
+        "solution": {
+          "bridge_counts": {
+            "E1": 1,
+            "E2": 2,
+            "E3": 1,
+            "E4": 1,
+            "E5": 1,
+            "E6": 0,
+            "E7": 1,
+            "E8": 2
+          }
+        },
+        "validation_report": {
+          "valid": true,
+          "degree_violations": [],
+          "crossings": [],
+          "connected_components": 1,
+          "invalid_values": []
+        },
+        "metrics": {
+          "runtime_ms": 0.12409999908413738,
+          "explored_states": 9,
+          "backtracks": 4,
+          "pruned_degree_upper": 2,
+          "pruned_degree_lower": 2,
+          "pruned_crossing": 0,
+          "algorithm": "backtracking"
+        }
+      },
+      "genetic": [
+        {
+          "seed": 42,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 2,
+                "E2": 1,
+                "E3": 1,
+                "E5": 1,
+                "E6": 1,
+                "E7": 1,
+                "E8": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 5.976899999950547,
+              "generations": 3,
+              "evaluations": 400,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 2,
+                "E3": 1,
+                "E4": 1,
+                "E5": 1,
+                "E7": 1,
+                "E8": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 24.04509999905713,
+              "generations": 13,
+              "evaluations": 1400,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 777,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 2,
+                "E2": 1,
+                "E3": 1,
+                "E5": 1,
+                "E6": 1,
+                "E7": 1,
+                "E8": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 11.04969999869354,
+              "generations": 6,
+              "evaluations": 700,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 1234,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 2,
+                "E2": 1,
+                "E3": 1,
+                "E5": 1,
+                "E6": 1,
+                "E7": 1,
+                "E8": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 8.026600000448525,
+              "generations": 4,
+              "evaluations": 500,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 9999,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 2,
+                "E2": 1,
+                "E3": 1,
+                "E5": 1,
+                "E6": 1,
+                "E7": 1,
+                "E8": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 12.763099999574479,
+              "generations": 7,
+              "evaluations": 800,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        }
+      ],
+      "memetic": [
+        {
+          "seed": 42,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 2,
+                "E2": 1,
+                "E3": 1,
+                "E5": 1,
+                "E6": 1,
+                "E7": 1,
+                "E8": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 7.538199999544304,
+              "generations": 3,
+              "evaluations": 400,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 6,
+              "local_search_improvements": 1,
+              "avg_ls_steps_per_call": 1.1666666666666667,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 2,
+                "E3": 1,
+                "E4": 1,
+                "E5": 1,
+                "E7": 1,
+                "E8": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 1.3010000038775615,
+              "generations": 0,
+              "evaluations": 100,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 1,
+              "local_search_improvements": 1,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 777,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 2,
+                "E2": 1,
+                "E3": 1,
+                "E5": 1,
+                "E6": 1,
+                "E7": 1,
+                "E8": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 1.3842999978805892,
+              "generations": 0,
+              "evaluations": 100,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 1,
+              "local_search_improvements": 1,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 1234,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 2,
+                "E3": 1,
+                "E4": 1,
+                "E5": 1,
+                "E7": 1,
+                "E8": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 1.8141999971703626,
+              "generations": 0,
+              "evaluations": 100,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 2,
+              "local_search_improvements": 2,
+              "avg_ls_steps_per_call": 1.5,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 9999,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 2,
+                "E2": 1,
+                "E3": 1,
+                "E5": 1,
+                "E6": 1,
+                "E7": 1,
+                "E8": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 15.444100004970096,
+              "generations": 7,
+              "evaluations": 800,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 14,
+              "local_search_improvements": 0,
+              "avg_ls_steps_per_call": 1.0,
+              "algorithm": "memetic"
+            }
+          }
+        }
+      ]
+    },
+    "P4_7x7": {
+      "meta": {
+        "name": "P4_7x7",
+        "description": "7x7 Hard Benchmark (10 islands, 13 candidate edges, multi-cycle graph)",
+        "expected_solvable": true,
+        "puzzle": {
+          "rows": 7,
+          "cols": 7,
+          "islands": [
+            {
+              "id": "I1",
+              "row": 0,
+              "col": 0,
+              "required_bridges": 2
+            },
+            {
+              "id": "I2",
+              "row": 0,
+              "col": 3,
+              "required_bridges": 3
+            },
+            {
+              "id": "I3",
+              "row": 0,
+              "col": 6,
+              "required_bridges": 1
+            },
+            {
+              "id": "I4",
+              "row": 2,
+              "col": 3,
+              "required_bridges": 2
+            },
+            {
+              "id": "I5",
+              "row": 3,
+              "col": 0,
+              "required_bridges": 3
+            },
+            {
+              "id": "I6",
+              "row": 3,
+              "col": 3,
+              "required_bridges": 4
+            },
+            {
+              "id": "I7",
+              "row": 3,
+              "col": 6,
+              "required_bridges": 3
+            },
+            {
+              "id": "I8",
+              "row": 5,
+              "col": 0,
+              "required_bridges": 1
+            },
+            {
+              "id": "I9",
+              "row": 5,
+              "col": 3,
+              "required_bridges": 3
+            },
+            {
+              "id": "I10",
+              "row": 5,
+              "col": 6,
+              "required_bridges": 2
+            }
+          ]
+        }
+      },
+      "backtracking": {
+        "status": "SOLVED",
+        "solution": {
+          "bridge_counts": {
+            "E1": 1,
+            "E2": 1,
+            "E3": 0,
+            "E4": 2,
+            "E5": 1,
+            "E6": 0,
+            "E7": 1,
+            "E8": 1,
+            "E9": 1,
+            "E10": 2,
+            "E11": 1,
+            "E12": 0,
+            "E13": 1
+          }
+        },
+        "validation_report": {
+          "valid": true,
+          "degree_violations": [],
+          "crossings": [],
+          "connected_components": 1,
+          "invalid_values": []
+        },
+        "metrics": {
+          "runtime_ms": 0.29039999935775995,
+          "explored_states": 34,
+          "backtracks": 68,
+          "pruned_degree_upper": 29,
+          "pruned_degree_lower": 19,
+          "pruned_crossing": 0,
+          "algorithm": "backtracking"
+        }
+      },
+      "genetic": [
+        {
+          "seed": 42,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 213.95449999545235,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                2,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 226.67450000153622,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                2,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 777,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E4": 2,
+                "E5": 1,
+                "E7": 1,
+                "E8": 1,
+                "E9": 2,
+                "E10": 1,
+                "E13": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 46.18759999721078,
+              "generations": 21,
+              "evaluations": 2200,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 1234,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E4": 2,
+                "E5": 1,
+                "E7": 1,
+                "E8": 1,
+                "E9": 2,
+                "E10": 1,
+                "E13": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 70.31260000076145,
+              "generations": 31,
+              "evaluations": 3200,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        },
+        {
+          "seed": 9999,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 233.22959999495652,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                2,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "algorithm": "genetic"
+            }
+          }
+        }
+      ],
+      "memetic": [
+        {
+          "seed": 42,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E4": 2,
+                "E5": 1,
+                "E7": 2,
+                "E9": 1,
+                "E10": 1,
+                "E11": 1,
+                "E12": 1,
+                "E13": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 2.5961999999708496,
+              "generations": 0,
+              "evaluations": 100,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 1,
+              "local_search_improvements": 2,
+              "avg_ls_steps_per_call": 2.0,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E4": 2,
+                "E5": 1,
+                "E7": 2,
+                "E9": 1,
+                "E10": 1,
+                "E11": 1,
+                "E12": 1,
+                "E13": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 66.92789999942761,
+              "generations": 21,
+              "evaluations": 2200,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 42,
+              "local_search_improvements": 2,
+              "avg_ls_steps_per_call": 1.0476190476190477,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 777,
+          "result": {
+            "status": "NO_VALID_SOLUTION_FOUND",
+            "solution": null,
+            "validation_report": null,
+            "metrics": {
+              "runtime_ms": 309.9431000009645,
+              "generations": 100,
+              "evaluations": 10100,
+              "best_fitness": [
+                0,
+                0,
+                1
+              ],
+              "population_size": 100,
+              "local_search_calls": 202,
+              "local_search_improvements": 4,
+              "avg_ls_steps_per_call": 1.0198019801980198,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 1234,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E4": 2,
+                "E5": 1,
+                "E7": 1,
+                "E8": 1,
+                "E9": 2,
+                "E10": 1,
+                "E13": 2
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 30.809900003077928,
+              "generations": 9,
+              "evaluations": 1000,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 18,
+              "local_search_improvements": 5,
+              "avg_ls_steps_per_call": 1.2777777777777777,
+              "algorithm": "memetic"
+            }
+          }
+        },
+        {
+          "seed": 9999,
+          "result": {
+            "status": "SOLVED",
+            "solution": {
+              "bridge_counts": {
+                "E1": 1,
+                "E2": 1,
+                "E4": 2,
+                "E5": 1,
+                "E7": 1,
+                "E8": 1,
+                "E9": 1,
+                "E10": 2,
+                "E11": 1,
+                "E13": 1
+              }
+            },
+            "validation_report": {
+              "valid": true,
+              "degree_violations": [],
+              "crossings": [],
+              "connected_components": 1,
+              "invalid_values": []
+            },
+            "metrics": {
+              "runtime_ms": 280.7937999968999,
+              "generations": 67,
+              "evaluations": 6800,
+              "best_fitness": [
+                0,
+                0,
+                0
+              ],
+              "population_size": 100,
+              "local_search_calls": 134,
+              "local_search_improvements": 2,
+              "avg_ls_steps_per_call": 1.0149253731343284,
+              "algorithm": "memetic"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "tuning": {
+    "ga_population_tuning": [
+      {
+        "population_size": 20,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 3.2524199996259995,
+        "avg_generations": 7.8
+      },
+      {
+        "population_size": 50,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 6.47546000109287,
+        "avg_generations": 6.4
+      },
+      {
+        "population_size": 100,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 12.45875999884447,
+        "avg_generations": 6.6
+      },
+      {
+        "population_size": 200,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 12.04163999937009,
+        "avg_generations": 2.8
+      }
+    ],
+    "ga_crossover_tuning": [
+      {
+        "crossover_rate": 0.5,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 13.902899998356588
+      },
+      {
+        "crossover_rate": 0.7,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 8.815199999662582
+      },
+      {
+        "crossover_rate": 0.8,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 14.116540001123212
+      },
+      {
+        "crossover_rate": 0.95,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 10.57643999956781
+      }
+    ],
+    "ma_local_search_depth_tuning": [
+      {
+        "max_ls_steps": 2,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 5.638780002482235,
+        "avg_improvements": 1
+      },
+      {
+        "max_ls_steps": 5,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 5.832419999933336,
+        "avg_improvements": 1
+      },
+      {
+        "max_ls_steps": 10,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 5.938700000115205,
+        "avg_improvements": 1
+      },
+      {
+        "max_ls_steps": 20,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 6.456560001242906,
+        "avg_improvements": 1
+      }
+    ],
+    "ma_local_search_frequency_tuning": [
+      {
+        "ls_frequency": 1,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 5.7683199978782795
+      },
+      {
+        "ls_frequency": 2,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 5.7576200022595
+      },
+      {
+        "ls_frequency": 5,
+        "success_rate": 1.0,
+        "avg_runtime_ms": 5.133439997734968
+      }
+    ]
+  }
+}

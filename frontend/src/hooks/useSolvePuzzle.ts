@@ -25,11 +25,21 @@ export function useSolvePuzzle() {
       const result = await solve(puzzle, algorithm);
       setSolveResult(result);
     } catch (err: unknown) {
+      const errMsg = String(err);
+      const isNetworkError =
+        errMsg.toLowerCase().includes("failed to fetch") ||
+        errMsg.toLowerCase().includes("econnrefused") ||
+        errMsg.toLowerCase().includes("networkerror");
+
+      const errorText = isNetworkError
+        ? "Backend Offline: FastAPI server is not responding at http://127.0.0.1:8000. Please start the server (uvicorn api.main:app)."
+        : errMsg;
+
       setSolveResult({
         status: "INVALID_INPUT",
         solution: null,
         validation_report: null,
-        metrics: { error: String(err) },
+        metrics: { error: errorText },
       });
     } finally {
       setIsSolving(false);
