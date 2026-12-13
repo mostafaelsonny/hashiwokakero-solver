@@ -132,3 +132,46 @@
   pointer-events: none;
   opacity: 0.85;
 }
+
+/* Live Solving Process Visual Feedback */
+.bridge-active {
+  stroke: #d97706 !important;
+  opacity: 1 !important;
+}
+
+.bridge-pruned {
+  stroke: #dc2626 !important;
+  stroke-dasharray: 6 4;
+  opacity: 0.95 !important;
+}
+
+.bridge-backtrack {
+  stroke: #ea580c !important;
+  stroke-dasharray: 4 4;
+  opacity: 0.85 !important;
+}
+
+.bridge-crossing {
+  stroke: #dc2626 !important;
+  opacity: 0.95 !important;
+}
+
+.island-group.island-satisfied .island-circle {
+  fill: #15803d;
+}
+
+.island-group.island-satisfied .island-halo {
+  stroke: #4ade80;
+  stroke-width: 2.2;
+  opacity: 1;
+}
+
+.island-group.island-violated .island-circle {
+  fill: #b91c1c;
+}
+
+.island-group.island-violated .island-halo {
+  stroke: #f87171;
+  stroke-width: 2.2;
+  opacity: 1;
+}

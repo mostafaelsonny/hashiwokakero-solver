@@ -16,7 +16,7 @@ DEFAULT_VALUE_ORDER = [1, 2, 0]
 
 def _read_config(
     config: Optional[Dict[str, Any]],
-) -> Tuple[int, int, List[int]]:
+) -> Tuple[int, int, List[int], bool, int]:
     """اقرأ إعدادات البحث وتحقق من صلاحيتها."""
     if config is None:
         config = {}
@@ -27,6 +27,8 @@ def _read_config(
     max_states = config.get("max_states", DEFAULT_MAX_STATES)
     timeout_ms = config.get("timeout_ms", DEFAULT_TIMEOUT_MS)
     value_order = config.get("value_order", DEFAULT_VALUE_ORDER)
+    record_trace = bool(config.get("record_trace", False))
+    max_trace_steps = config.get("max_trace_steps", 250)
 
     if type(max_states) is not int or max_states < 1:
         raise ValueError(
@@ -45,8 +47,11 @@ def _read_config(
     ):
         raise ValueError("value_order must be a permutation of [0, 1, 2]")
 
+    if type(max_trace_steps) is not int or max_trace_steps < 10:
+        max_trace_steps = 250
+
     # ننسخ القائمة حتى لا نغير config الذي أرسله المستدعي.
-    return max_states, timeout_ms, value_order.copy()
+    return max_states, timeout_ms, value_order.copy(), record_trace, max_trace_steps
 
 
 def solve_backtracking(
@@ -70,6 +75,10 @@ def solve_backtracking(
         "pruned_crossing": 0,
     }
 
+    trace: List[Dict[str, Any]] = []
+    record_trace = False
+    max_trace_steps = 250
+
     def finish(
         status: str,
         solution: Optional[Solution] = None,
@@ -80,15 +89,18 @@ def solve_backtracking(
             time.perf_counter() - started_at
         ) * 1000.0
 
-        return {
+        res: Dict[str, Any] = {
             "status": status,
             "solution": solution,
             "validation_report": validation_report,
             "metrics": metrics.copy(),
         }
+        if record_trace:
+            res["trace"] = trace
+        return res
 
     try:
-        max_states, timeout_ms, value_order = _read_config(config)
+        max_states, timeout_ms, value_order, record_trace, max_trace_steps = _read_config(config)
 
         # تحقق أساسي من IDs ونقاط نهاية candidates، من غير إعادة ترتيبها.
         island_ids = [island["id"] for island in puzzle["islands"]]
@@ -163,6 +175,38 @@ def solve_backtracking(
         found_solution: Optional[Solution] = None
         found_report: Optional[dict] = None
 
+        def record_step(
+            phase: str,
+            label: str,
+            active_edge_id: Optional[str] = None,
+            force: bool = False,
+        ) -> None:
+            if not record_trace:
+                return
+            if not force and len(trace) >= max_trace_steps - 1:
+                return
+            counts = {
+                candidate["id"]: (state.assignments[idx] if state.assignments[idx] is not None else 0)
+                for idx, candidate in enumerate(candidate_bridges)
+            }
+            entry: Dict[str, Any] = {
+                "step": len(trace),
+                "phase": phase,
+                "label": label,
+                "bridge_counts": counts,
+                "explored_states": metrics["explored_states"],
+                "backtracks": metrics["backtracks"],
+            }
+            if active_edge_id is not None:
+                entry["active_edge_id"] = active_edge_id
+            if force and len(trace) >= max_trace_steps:
+                entry["step"] = max_trace_steps - 1
+                trace[-1] = entry
+            else:
+                trace.append(entry)
+
+        record_step("init", "Starting Backtracking DFS search")
+
         def search(candidate_idx: int) -> str:
             """ترجع solved أو exhausted أو limit."""
             nonlocal found_solution, found_report
@@ -190,15 +234,22 @@ def solve_backtracking(
                 if report["valid"] is True:
                     found_solution = solution
                     found_report = report
+                    record_step("solved", "Valid solution found & verified!", force=True)
                     return "solved"
 
                 # قد تكون الدرجات صحيحة لكن الشبكة مفصولة؛ أكمل البحث.
+                record_step(
+                    "prune_disconnected",
+                    f"Rejected complete assignment: {report['connected_components']} isolated sub-networks",
+                )
                 return "exhausted"
 
             first, second = endpoints_by_index[candidate_idx]
+            edge_id = candidate_bridges[candidate_idx]["id"]
 
             for count in value_order:
                 state.assign(candidate_idx, count)
+                did_recurse = False
 
                 try:
                     # 1. Upper bound: فحص O(1) لطرفي الجسر الحالي فقط
@@ -208,6 +259,11 @@ def solve_backtracking(
                         or state.current_degree[second] > state.required_bridges[second]
                     ):
                         metrics["pruned_degree_upper"] += 1
+                        record_step(
+                            "prune_upper",
+                            f"Pruned {edge_id}={count} ({first}–{second}): island capacity exceeded",
+                            active_edge_id=edge_id,
+                        )
                         branch_result = "exhausted"
 
                     # 2. Lower bound: فحص O(1) لسعة طرفي الجسر الحالي فقط
@@ -219,6 +275,11 @@ def solve_backtracking(
                         < state.required_bridges[second]
                     ):
                         metrics["pruned_degree_lower"] += 1
+                        record_step(
+                            "prune_lower",
+                            f"Pruned {edge_id}={count} ({first}–{second}): remaining capacity insufficient",
+                            active_edge_id=edge_id,
+                        )
                         branch_result = "exhausted"
 
                     # 3. Crossing: افحص فقط عند اختيار جسر موجب،
@@ -230,9 +291,20 @@ def solve_backtracking(
                         in crossing_edges_by_index[candidate_idx]
                     ):
                         metrics["pruned_crossing"] += 1
+                        record_step(
+                            "prune_crossing",
+                            f"Pruned {edge_id}={count} ({first}–{second}): crossing bridge conflict!",
+                            active_edge_id=edge_id,
+                        )
                         branch_result = "exhausted"
 
                     else:
+                        did_recurse = True
+                        record_step(
+                            "assign",
+                            f"Try {edge_id} = {count} ({first}–{second})",
+                            active_edge_id=edge_id,
+                        )
                         branch_result = search(candidate_idx + 1)
 
                 finally:
@@ -246,6 +318,12 @@ def solve_backtracking(
                     return "limit"
 
                 metrics["backtracks"] += 1
+                if did_recurse:
+                    record_step(
+                        "backtrack",
+                        f"Backtrack: undo {edge_id} = {count} ({first}–{second})",
+                        active_edge_id=edge_id,
+                    )
 
             return "exhausted"
 

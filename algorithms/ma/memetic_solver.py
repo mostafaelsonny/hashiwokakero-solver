@@ -112,6 +112,10 @@ def solve_memetic(
     ls_frequency = int(cfg.get("ls_frequency", DEFAULT_LS_FREQUENCY))
     cfg_seed = cfg.get("seed")
     timeout_ms = float(cfg.get("timeout_ms", DEFAULT_TIMEOUT_MS))
+    record_trace = bool(cfg.get("record_trace", False))
+    max_trace_steps = int(cfg.get("max_trace_steps", 250))
+    if max_trace_steps < 10:
+        max_trace_steps = 250
 
     chromosome_len = len(candidate_bridges)
     p_mut = cfg.get("mutation_rate")
@@ -136,44 +140,98 @@ def solve_memetic(
     local_search_improvements = 0
     total_ls_steps_executed = 0
     best_overall_fitness: Optional[Tuple[int, int, int]] = None
+    best_overall_chromosome: Optional[List[int]] = None
+    trace: List[Dict[str, Any]] = []
+
+    def _record_step(
+        gen_num: int,
+        chrom: List[int],
+        fit: Tuple[int, int, int],
+        phase: str = "generation",
+        label: Optional[str] = None,
+    ) -> None:
+        if not record_trace:
+            return
+        sol = chromosome_to_solution(chrom, candidate_bridges)
+        trace.append({
+            "step": len(trace),
+            "phase": phase,
+            "label": label or f"Gen {gen_num} · Best Fitness ({fit[0]}, {fit[1]}, {fit[2]})",
+            "bridge_counts": sol["bridge_counts"],
+            "fitness": list(fit),
+            "generation": gen_num,
+        })
+
+    def _finalize_trace() -> List[Dict[str, Any]]:
+        if len(trace) <= max_trace_steps:
+            return trace
+        step_size = (len(trace) - 1) / (max_trace_steps - 1)
+        sampled = [trace[round(i * step_size)] for i in range(max_trace_steps)]
+        for idx, item in enumerate(sampled):
+            item["step"] = idx
+        return sampled
+
+    def _build_result(
+        status: str,
+        sol: Optional["Solution"],
+        rep: Optional[Dict[str, Any]],
+        gen_num: int,
+        best_fit_list: List[int],
+    ) -> Dict[str, Any]:
+        runtime_ms = (time.perf_counter() - start_time) * 1000.0
+        avg_steps = (
+            (total_ls_steps_executed / local_search_calls) if local_search_calls > 0 else 0.0
+        )
+        res: Dict[str, Any] = {
+            "status": status,
+            "solution": sol,
+            "validation_report": rep,
+            "metrics": {
+                "runtime_ms": runtime_ms,
+                "generations": gen_num,
+                "evaluations": evaluations,
+                "best_fitness": best_fit_list,
+                "population_size": pop_size,
+                "local_search_calls": local_search_calls,
+                "local_search_improvements": local_search_improvements,
+                "avg_ls_steps_per_call": avg_steps,
+            },
+        }
+        if record_trace:
+            res["trace"] = _finalize_trace()
+        return res
 
     # Evaluate initial generation (gen 0)
     fitnesses: List[Tuple[int, int, int]] = []
-    for chromosome in population:
+    gen0_best_idx = 0
+    for idx, chromosome in enumerate(population):
         fit = evaluate_fitness(chromosome, puzzle, candidate_bridges, conflicts=conflicts)
         evaluations += 1
         fitnesses.append(fit)
 
+        if fit < fitnesses[gen0_best_idx]:
+            gen0_best_idx = idx
+
         if best_overall_fitness is None or fit < best_overall_fitness:
             best_overall_fitness = fit
+            best_overall_chromosome = list(chromosome)
 
         # If ideal fitness reached immediately, verify with independent solution validator
         if fit == (0, 0, 0):
             solution = chromosome_to_solution(chromosome, candidate_bridges)
             report = validate_solution(puzzle, solution)
             if report["valid"]:
-                runtime_ms = (time.perf_counter() - start_time) * 1000.0
-                return {
-                    "status": "SOLVED",
-                    "solution": solution,
-                    "validation_report": report,
-                    "metrics": {
-                        "runtime_ms": runtime_ms,
-                        "generations": 0,
-                        "evaluations": evaluations,
-                        "best_fitness": [0, 0, 0],
-                        "population_size": pop_size,
-                        "local_search_calls": 0,
-                        "local_search_improvements": 0,
-                        "avg_ls_steps_per_call": 0.0,
-                    },
-                }
+                _record_step(0, chromosome, fit, phase="solved", label="Gen 0 · Valid solution found!")
+                return _build_result("SOLVED", solution, report, 0, [0, 0, 0])
+
+    if population:
+        _record_step(0, population[gen0_best_idx], fitnesses[gen0_best_idx])
 
     # Helper function to apply bounded in-loop Hill Climbing on top-k individuals
     def _apply_in_loop_local_search(
-        curr_pop: List[List[int]], curr_fits: List[Tuple[int, int, int]]
+        curr_pop: List[List[int]], curr_fits: List[Tuple[int, int, int]], gen_num: int
     ) -> Optional[Tuple["Solution", Dict[str, Any]]]:
-        nonlocal local_search_calls, local_search_improvements, total_ls_steps_executed, evaluations, best_overall_fitness
+        nonlocal local_search_calls, local_search_improvements, total_ls_steps_executed, evaluations, best_overall_fitness, best_overall_chromosome
 
         if ls_individuals <= 0 or not curr_pop:
             return None
@@ -185,6 +243,7 @@ def solve_memetic(
         for rank in range(target_count):
             idx = sorted_indices[rank]
             chrom = curr_pop[idx]
+            before_fit = curr_fits[idx]
 
             local_search_calls += 1
             improved_chrom, ls_stats = hill_climb(
@@ -197,6 +256,7 @@ def solve_memetic(
             )
 
             total_ls_steps_executed += ls_stats.get("steps", 0)
+            evaluations += ls_stats.get("evaluations", 0)
 
             if ls_stats.get("improved", False):
                 local_search_improvements += ls_stats.get("improvements", 0)
@@ -204,41 +264,40 @@ def solve_memetic(
                 improved_fit = tuple(ls_stats["final_fitness"])
                 curr_fits[idx] = improved_fit
 
-                if improved_fit < best_overall_fitness:
+                if best_overall_fitness is None or improved_fit < best_overall_fitness:
                     best_overall_fitness = improved_fit
+                    best_overall_chromosome = list(improved_chrom)
+
+                if rank == 0:
+                    _record_step(
+                        gen_num,
+                        improved_chrom,
+                        improved_fit,
+                        phase="local_search",
+                        label=f"Gen {gen_num} · Local Search refined {list(before_fit)} → {list(improved_fit)}",
+                    )
 
                 # Check if ideal fitness was reached through local search
                 if improved_fit == (0, 0, 0):
                     sol = chromosome_to_solution(improved_chrom, candidate_bridges)
                     rep = validate_solution(puzzle, sol)
                     if rep["valid"]:
+                        _record_step(
+                            gen_num,
+                            improved_chrom,
+                            (0, 0, 0),
+                            phase="solved",
+                            label=f"Gen {gen_num} · Solved via Local Search!",
+                        )
                         return (sol, rep)
 
         return None
 
     # Apply local search to initial generation top individuals
-    sol_early = _apply_in_loop_local_search(population, fitnesses)
+    sol_early = _apply_in_loop_local_search(population, fitnesses, 0)
     if sol_early is not None:
         sol, rep = sol_early
-        runtime_ms = (time.perf_counter() - start_time) * 1000.0
-        avg_steps = (
-            (total_ls_steps_executed / local_search_calls) if local_search_calls > 0 else 0.0
-        )
-        return {
-            "status": "SOLVED",
-            "solution": sol,
-            "validation_report": rep,
-            "metrics": {
-                "runtime_ms": runtime_ms,
-                "generations": 0,
-                "evaluations": evaluations,
-                "best_fitness": [0, 0, 0],
-                "population_size": pop_size,
-                "local_search_calls": local_search_calls,
-                "local_search_improvements": local_search_improvements,
-                "avg_ls_steps_per_call": avg_steps,
-            },
-        }
+        return _build_result("SOLVED", sol, rep, 0, [0, 0, 0])
 
     # Evolutionary Generations Loop
     for gen in range(1, max_generations + 1):
@@ -271,90 +330,57 @@ def solve_memetic(
         # 3. Evaluate new generation fitness
         fitnesses = []
         found_solution = None
+        gen_best_idx = 0
 
-        for chromosome in population:
+        for idx, chromosome in enumerate(population):
             fit = evaluate_fitness(chromosome, puzzle, candidate_bridges, conflicts=conflicts)
             evaluations += 1
             fitnesses.append(fit)
 
+            if fit < fitnesses[gen_best_idx]:
+                gen_best_idx = idx
+
             if best_overall_fitness is None or fit < best_overall_fitness:
                 best_overall_fitness = fit
+                best_overall_chromosome = list(chromosome)
 
             if fit == (0, 0, 0) and found_solution is None:
                 solution = chromosome_to_solution(chromosome, candidate_bridges)
                 report = validate_solution(puzzle, solution)
                 if report["valid"]:
-                    found_solution = (solution, report)
+                    found_solution = (solution, report, list(chromosome))
 
         if found_solution is not None:
-            sol, rep = found_solution
-            runtime_ms = (time.perf_counter() - start_time) * 1000.0
-            avg_steps = (
-                (total_ls_steps_executed / local_search_calls) if local_search_calls > 0 else 0.0
+            sol, rep, sol_chrom = found_solution
+            _record_step(
+                generations_completed,
+                sol_chrom,
+                (0, 0, 0),
+                phase="solved",
+                label=f"Gen {generations_completed} · Valid solution found!",
             )
-            return {
-                "status": "SOLVED",
-                "solution": sol,
-                "validation_report": rep,
-                "metrics": {
-                    "runtime_ms": runtime_ms,
-                    "generations": generations_completed,
-                    "evaluations": evaluations,
-                    "best_fitness": [0, 0, 0],
-                    "population_size": pop_size,
-                    "local_search_calls": local_search_calls,
-                    "local_search_improvements": local_search_improvements,
-                    "avg_ls_steps_per_call": avg_steps,
-                },
-            }
+            return _build_result("SOLVED", sol, rep, generations_completed, [0, 0, 0])
+
+        if population:
+            _record_step(gen, population[gen_best_idx], fitnesses[gen_best_idx])
 
         # 4. In-Loop Local Search: Apply bounded Hill Climbing on top individuals
         if ls_frequency > 0 and (gen % ls_frequency == 0):
-            sol_ls = _apply_in_loop_local_search(population, fitnesses)
+            sol_ls = _apply_in_loop_local_search(population, fitnesses, gen)
             if sol_ls is not None:
                 sol, rep = sol_ls
-                runtime_ms = (time.perf_counter() - start_time) * 1000.0
-                avg_steps = (
-                    (total_ls_steps_executed / local_search_calls)
-                    if local_search_calls > 0
-                    else 0.0
-                )
-                return {
-                    "status": "SOLVED",
-                    "solution": sol,
-                    "validation_report": rep,
-                    "metrics": {
-                        "runtime_ms": runtime_ms,
-                        "generations": generations_completed,
-                        "evaluations": evaluations,
-                        "best_fitness": [0, 0, 0],
-                        "population_size": pop_size,
-                        "local_search_calls": local_search_calls,
-                        "local_search_improvements": local_search_improvements,
-                        "avg_ls_steps_per_call": avg_steps,
-                    },
-                }
+                return _build_result("SOLVED", sol, rep, generations_completed, [0, 0, 0])
 
     # Search limit reached without finding a valid solution
-    runtime_ms = (time.perf_counter() - start_time) * 1000.0
     best_fit_list = (
         list(best_overall_fitness) if best_overall_fitness is not None else [999, 999, 999]
     )
-    avg_steps = (
-        (total_ls_steps_executed / local_search_calls) if local_search_calls > 0 else 0.0
-    )
-    return {
-        "status": "NO_VALID_SOLUTION_FOUND",
-        "solution": None,
-        "validation_report": None,
-        "metrics": {
-            "runtime_ms": runtime_ms,
-            "generations": generations_completed,
-            "evaluations": evaluations,
-            "best_fitness": best_fit_list,
-            "population_size": pop_size,
-            "local_search_calls": local_search_calls,
-            "local_search_improvements": local_search_improvements,
-            "avg_ls_steps_per_call": avg_steps,
-        },
-    }
+    if record_trace and best_overall_chromosome is not None and best_overall_fitness is not None:
+        _record_step(
+            generations_completed,
+            best_overall_chromosome,
+            best_overall_fitness,
+            phase="best_attempt",
+            label=f"Limit reached · Best attempt fitness {best_fit_list}",
+        )
+    return _build_result("NO_VALID_SOLUTION_FOUND", None, None, generations_completed, best_fit_list)

@@ -2,7 +2,7 @@ import React, { useCallback, useState } from "react";
 import { useBackendHealth } from "../../hooks/useBackendHealth";
 import { usePuzzleEditor } from "../../hooks/usePuzzleEditor";
 import { useSolvePuzzle } from "../../hooks/useSolvePuzzle";
-import type { Algorithm, Puzzle } from "../../types";
+import type { Algorithm, Puzzle, SolverConfig } from "../../types";
 import { SolverHeader } from "./SolverHeader";
 import { SolverSidebar } from "./SolverSidebar";
 import { SolverWorkspace } from "./SolverWorkspace";
@@ -10,6 +10,13 @@ import "./SolverPage.css";
 
 export function SolverPage() {
   const [algorithm, setAlgorithm] = useState<Algorithm>("backtracking");
+  const [solverConfig, setSolverConfig] = useState<SolverConfig>({
+    record_trace: true,
+    max_trace_steps: 250,
+    max_states: 100000,
+    population_size: 100,
+    max_generations: 100,
+  });
 
   const {
     rows,
@@ -29,8 +36,20 @@ export function SolverPage() {
     solveResult,
     candidateBridges,
     isSolving,
+    trace,
+    currentStepIndex,
+    isPlaying,
+    playbackSpeed,
+    activeStep,
+    displayedBridgeCounts,
     executeSolve,
     resetSolution,
+    play,
+    pause,
+    stepForward,
+    stepBack,
+    seekTo,
+    setPlaybackSpeed,
   } = useSolvePuzzle();
 
   const { isConnected, statusText, checkConnection } = useBackendHealth();
@@ -90,8 +109,8 @@ export function SolverPage() {
   );
 
   const handleSolve = useCallback(() => {
-    executeSolve(puzzle, algorithm);
-  }, [executeSolve, puzzle, algorithm]);
+    executeSolve(puzzle, algorithm, solverConfig);
+  }, [executeSolve, puzzle, algorithm, solverConfig]);
 
   return (
     <div className="app-root">
@@ -109,9 +128,11 @@ export function SolverPage() {
           rows={rows}
           cols={cols}
           algorithm={algorithm}
+          solverConfig={solverConfig}
           onRowsChange={handleRowsChange}
           onColsChange={handleColsChange}
           onAlgorithmChange={setAlgorithm}
+          onConfigChange={setSolverConfig}
           onNewGrid={handleNewGrid}
           onSelectPreset={handleSelectPreset}
         />
@@ -121,11 +142,23 @@ export function SolverPage() {
           algorithm={algorithm}
           candidateBridges={candidateBridges}
           solveResult={solveResult}
+          displayedBridgeCounts={displayedBridgeCounts}
+          trace={trace}
+          activeStep={activeStep}
+          currentStepIndex={currentStepIndex}
+          isPlaying={isPlaying}
+          playbackSpeed={playbackSpeed}
           isSolving={isSolving}
           onCellClick={handleCellClick}
           onIslandRightClick={handleIslandRightClick}
           onIslandCycleValue={handleIslandCycleValue}
           onSolve={handleSolve}
+          onPlay={play}
+          onPause={pause}
+          onStepBack={stepBack}
+          onStepForward={stepForward}
+          onSeek={seekTo}
+          onSpeedChange={setPlaybackSpeed}
         />
       </div>
     </div>

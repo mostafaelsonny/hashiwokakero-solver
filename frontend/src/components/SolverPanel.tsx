@@ -1,6 +1,8 @@
 import React from "react";
-import type { Algorithm, SolveResult } from "../types";
+import type { Algorithm, SolveResult, TraceStep } from "../types";
+import { ConvergenceChart } from "./ConvergenceChart";
 import { MetricsGrid } from "./MetricsGrid";
+import { ProcessPlayer } from "./ProcessPlayer";
 import { StatusBanner } from "./StatusBanner";
 
 interface SolverPanelProps {
@@ -8,7 +10,17 @@ interface SolverPanelProps {
   isSolving: boolean;
   hasIslands: boolean;
   solveResult: SolveResult | null;
+  trace: TraceStep[];
+  currentStepIndex: number;
+  isPlaying: boolean;
+  playbackSpeed: number;
   onSolve: () => void;
+  onPlay: () => void;
+  onPause: () => void;
+  onStepBack: () => void;
+  onStepForward: () => void;
+  onSeek: (index: number) => void;
+  onSpeedChange: (speed: number) => void;
 }
 
 export function SolverPanel({
@@ -16,7 +28,17 @@ export function SolverPanel({
   isSolving,
   hasIslands,
   solveResult,
+  trace,
+  currentStepIndex,
+  isPlaying,
+  playbackSpeed,
   onSolve,
+  onPlay,
+  onPause,
+  onStepBack,
+  onStepForward,
+  onSeek,
+  onSpeedChange,
 }: SolverPanelProps) {
   return (
     <section className="solver-panel">
@@ -43,13 +65,36 @@ export function SolverPanel({
 
       {solveResult && <StatusBanner solveResult={solveResult} />}
 
+      {trace.length > 0 && (
+        <ProcessPlayer
+          trace={trace}
+          currentStepIndex={currentStepIndex}
+          isPlaying={isPlaying}
+          playbackSpeed={playbackSpeed}
+          onPlay={onPlay}
+          onPause={onPause}
+          onStepBack={onStepBack}
+          onStepForward={onStepForward}
+          onSeek={onSeek}
+          onSpeedChange={onSpeedChange}
+        />
+      )}
+
+      {trace.length > 1 && (
+        <ConvergenceChart trace={trace} currentStepIndex={currentStepIndex} />
+      )}
+
       {solveResult?.metrics && <MetricsGrid metrics={solveResult.metrics} />}
 
       {solveResult && (
         <details className="result-details">
           <summary className="result-details-summary">🔍 Raw API Response</summary>
           <pre className="result-content">
-            {JSON.stringify(solveResult, null, 2)}
+            {JSON.stringify(
+              { ...solveResult, trace: solveResult.trace ? `[${solveResult.trace.length} steps]` : undefined },
+              null,
+              2
+            )}
           </pre>
         </details>
       )}
