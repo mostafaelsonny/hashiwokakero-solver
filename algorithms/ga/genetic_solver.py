@@ -72,6 +72,10 @@ def solve_genetic(
     elitism_count = int(cfg.get("elitism_count", DEFAULT_ELITISM_COUNT))
     seed = cfg.get("seed")
     timeout_ms = float(cfg.get("timeout_ms", DEFAULT_TIMEOUT_MS))
+    record_trace = bool(cfg.get("record_trace", False))
+    max_trace_steps = int(cfg.get("max_trace_steps", 250))
+    if max_trace_steps < 10:
+        max_trace_steps = 250
 
     chromosome_len = len(candidate_bridges)
     p_mut = cfg.get("mutation_rate")
@@ -91,24 +95,61 @@ def solve_genetic(
     evaluations = 0
     generations_completed = 0
     best_overall_fitness: Optional[Tuple[int, int, int]] = None
+    best_overall_chromosome: Optional[List[int]] = None
+    trace: List[Dict[str, Any]] = []
+
+    def _record_gen_step(
+        gen_num: int,
+        chrom: List[int],
+        fit: Tuple[int, int, int],
+        phase: str = "generation",
+        label: Optional[str] = None,
+    ) -> None:
+        if not record_trace:
+            return
+        sol = chromosome_to_solution(chrom, candidate_bridges)
+        trace.append({
+            "step": len(trace),
+            "phase": phase,
+            "label": label or f"Gen {gen_num} · Best Fitness ({fit[0]}, {fit[1]}, {fit[2]})",
+            "bridge_counts": sol["bridge_counts"],
+            "fitness": list(fit),
+            "generation": gen_num,
+        })
+
+    def _finalize_trace() -> List[Dict[str, Any]]:
+        if len(trace) <= max_trace_steps:
+            return trace
+        # Keep first, last, and evenly spaced intermediate frames
+        step_size = (len(trace) - 1) / (max_trace_steps - 1)
+        sampled = [trace[round(i * step_size)] for i in range(max_trace_steps)]
+        for idx, item in enumerate(sampled):
+            item["step"] = idx
+        return sampled
 
     # Evaluate initial generation (gen 0)
     fitnesses: List[Tuple[int, int, int]] = []
-    for chromosome in population:
+    gen0_best_idx = 0
+    for idx, chromosome in enumerate(population):
         fit = evaluate_fitness(chromosome, puzzle, candidate_bridges, conflicts=conflicts)
         evaluations += 1
         fitnesses.append(fit)
 
+        if fit < fitnesses[gen0_best_idx]:
+            gen0_best_idx = idx
+
         if best_overall_fitness is None or fit < best_overall_fitness:
             best_overall_fitness = fit
+            best_overall_chromosome = list(chromosome)
 
         # If ideal fitness reached, verify via core independent validator
         if fit == (0, 0, 0):
             solution = chromosome_to_solution(chromosome, candidate_bridges)
             report = validate_solution(puzzle, solution)
             if report["valid"]:
+                _record_gen_step(0, chromosome, fit, phase="solved", label="Gen 0 · Valid solution found!")
                 runtime_ms = (time.perf_counter() - start_time) * 1000.0
-                return {
+                result_dict: Dict[str, Any] = {
                     "status": "SOLVED",
                     "solution": solution,
                     "validation_report": report,
@@ -120,6 +161,12 @@ def solve_genetic(
                         "population_size": pop_size,
                     },
                 }
+                if record_trace:
+                    result_dict["trace"] = _finalize_trace()
+                return result_dict
+
+    if population:
+        _record_gen_step(0, population[gen0_best_idx], fitnesses[gen0_best_idx])
 
     # Evolution loop
     for gen in range(1, max_generations + 1):
@@ -152,25 +199,37 @@ def solve_genetic(
         # 3. Evaluate new population
         fitnesses = []
         found_solution = None
+        gen_best_idx = 0
 
-        for chromosome in population:
+        for idx, chromosome in enumerate(population):
             fit = evaluate_fitness(chromosome, puzzle, candidate_bridges, conflicts=conflicts)
             evaluations += 1
             fitnesses.append(fit)
 
-            if fit < best_overall_fitness:
+            if fit < fitnesses[gen_best_idx]:
+                gen_best_idx = idx
+
+            if best_overall_fitness is None or fit < best_overall_fitness:
                 best_overall_fitness = fit
+                best_overall_chromosome = list(chromosome)
 
             if fit == (0, 0, 0) and found_solution is None:
                 solution = chromosome_to_solution(chromosome, candidate_bridges)
                 report = validate_solution(puzzle, solution)
                 if report["valid"]:
-                    found_solution = (solution, report)
+                    found_solution = (solution, report, list(chromosome))
 
         if found_solution is not None:
-            sol, rep = found_solution
+            sol, rep, sol_chrom = found_solution
+            _record_gen_step(
+                generations_completed,
+                sol_chrom,
+                (0, 0, 0),
+                phase="solved",
+                label=f"Gen {generations_completed} · Valid solution found!",
+            )
             runtime_ms = (time.perf_counter() - start_time) * 1000.0
-            return {
+            result_dict = {
                 "status": "SOLVED",
                 "solution": sol,
                 "validation_report": rep,
@@ -182,13 +241,27 @@ def solve_genetic(
                     "population_size": pop_size,
                 },
             }
+            if record_trace:
+                result_dict["trace"] = _finalize_trace()
+            return result_dict
+
+        if population:
+            _record_gen_step(gen, population[gen_best_idx], fitnesses[gen_best_idx])
 
     # If search limits reached without a valid solution, return bounded failure
     runtime_ms = (time.perf_counter() - start_time) * 1000.0
     best_fit_list = (
         list(best_overall_fitness) if best_overall_fitness is not None else [999, 999, 999]
     )
-    return {
+    if record_trace and best_overall_chromosome is not None and best_overall_fitness is not None:
+        _record_gen_step(
+            generations_completed,
+            best_overall_chromosome,
+            best_overall_fitness,
+            phase="best_attempt",
+            label=f"Limit reached · Best attempt fitness {best_fit_list}",
+        )
+    result_dict = {
         "status": "NO_VALID_SOLUTION_FOUND",
         "solution": None,
         "validation_report": None,
@@ -200,3 +273,6 @@ def solve_genetic(
             "population_size": pop_size,
         },
     }
+    if record_trace:
+        result_dict["trace"] = _finalize_trace()
+    return result_dict

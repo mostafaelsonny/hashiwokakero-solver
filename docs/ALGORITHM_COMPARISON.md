@@ -76,6 +76,12 @@ The following table summarizes the benchmark runs across all five fixtures:
 | | **Success Rate** | **100%** (Deterministic) | 40% (2/5 seeds) | **80%** (4/5 seeds) |
 | | **Avg Runtime** | **0.29 ms** | 158.07 ms | **138.21 ms** |
 | | **Search Effort** | 34 states, 68 backtracks | 100 gen (when stalled) | Converges in ~38 gen |
+| **PDF_7x7** (Official 24-island, 34-edge) | **Status** | `SOLVED` | `NO_VALID_SOLUTION_FOUND` (100 gen) | `NO_VALID_SOLUTION_FOUND` (100 gen) |
+| | **Best Fitness** | **(0, 0, 0)** | `(2, 1, 1)` | **`(2, 0, 0)`** (0 crossings, 1 component) |
+| | **Runtime (seed=42)** | **0.86 ms** | 379.47 ms | 943.53 ms |
+| | **Search Effort** | 49 states, 73 backtracks | 10,100 evals | 27,190 evals (202 LS calls, 18 LS impr.) |
+
+> **Note on MA Sub-network Merging (`merge_subnetworks_neighbors`):** With Operator 3 added to `algorithms/ma/local_search.py`, Hill Climbing escapes degree-balanced disconnected local optima such as `[2, 0, 0, 2]` on P1 (`fitness=(0, 0, 1)`) in **1 step** via a degree-preserving 2-opt sub-network merge (`-> [1, 1, 1, 1]`, `fitness=(0, 0, 0)`), and eliminates both crossings and isolated sub-networks on the 24-island PDF puzzle (`best_fitness=(2, 0, 0)` vs GA's `(2, 1, 1)`).
 
 ---
 

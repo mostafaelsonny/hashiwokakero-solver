@@ -251,6 +251,155 @@ def pairwise_transfer_neighbors(
 
 
 # ---------------------------------------------------------------------------
+# Operator 3: Isolated Sub-network Merging (2-Opt & Rewiring)
+# ---------------------------------------------------------------------------
+def _island_components(
+    chromosome: List[int],
+    puzzle: dict,
+    candidate_bridges: List[dict],
+) -> Tuple[Dict[str, str], int]:
+    """Compute connected-component root for each island using Union-Find."""
+    parent: Dict[str, str] = {isl["id"]: isl["id"] for isl in puzzle.get("islands", [])}
+    components = len(parent)
+
+    def find(node: str) -> str:
+        root = node
+        while parent[root] != root:
+            root = parent[root]
+        while parent[node] != root:
+            parent[node], node = root, parent[node]
+        return root
+
+    for count, bridge in zip(chromosome, candidate_bridges):
+        if count <= 0:
+            continue
+        u, v = bridge["from"], bridge["to"]
+        if u in parent and v in parent:
+            ru, rv = find(u), find(v)
+            if ru != rv:
+                parent[ru] = rv
+                components -= 1
+
+    comp_map = {isl_id: find(isl_id) for isl_id in parent}
+    return comp_map, components
+
+
+def merge_subnetworks_neighbors(
+    chromosome: List[int],
+    puzzle: dict,
+    candidate_bridges: List[dict],
+    graph_context: Optional[GraphContext] = None,
+) -> List[List[int]]:
+    """Generate neighbors specifically designed to merge isolated sub-networks.
+
+    When the active bridges split the puzzle into >= 2 disconnected components:
+    1. Degree-Preserving 2-Opt Cycle Merge:
+       Given two cross-component candidate bridges e1=(u1, v1) and e2=(u2, v2) linking
+       components C1 and C2, if active intra-component bridges e_c1=(u1, u2) and
+       e_c2=(v1, v2) exist, decrementing e_c1 & e_c2 and incrementing e1 & e2 merges
+       C1 and C2 while keeping EVERY island's degree strictly unchanged!
+    2. Single-End Bridge Rewiring:
+       Decrement an active intra-component bridge incident to u (or v) and increment
+       the cross-component candidate bridge e_link=(u, v) to bridge the sub-networks.
+    3. Direct Cross-Component Link:
+       Increment a cross-component candidate bridge e_link=(u, v) by 1.
+
+    Returns [] immediately if the graph is already a single connected component.
+    """
+    comp_map, num_components = _island_components(chromosome, puzzle, candidate_bridges)
+    if num_components <= 1:
+        return []
+
+    if graph_context is None:
+        graph_context = build_graph_context(puzzle, candidate_bridges)
+
+    n = len(candidate_bridges)
+    id_to_index = {b["id"]: i for i, b in enumerate(candidate_bridges)}
+
+    # Index active intra-component edges by unordered endpoint pair for O(1) 2-opt lookup
+    active_edge_by_pair: Dict[Tuple[str, str], int] = {}
+    cross_edges: List[int] = []
+
+    for idx, bridge in enumerate(candidate_bridges):
+        u, v = bridge["from"], bridge["to"]
+        cu, cv = comp_map.get(u), comp_map.get(v)
+        if cu is None or cv is None:
+            continue
+        if cu != cv:
+            if chromosome[idx] < 2:
+                cross_edges.append(idx)
+        else:
+            if chromosome[idx] > 0:
+                pair_key = (u, v) if u < v else (v, u)
+                active_edge_by_pair[pair_key] = idx
+
+    neighbors: List[List[int]] = []
+
+    # 1. Degree-preserving 2-opt merges between pairs of cross-component edges
+    for i in range(len(cross_edges)):
+        e1 = cross_edges[i]
+        u1, v1 = candidate_bridges[e1]["from"], candidate_bridges[e1]["to"]
+        c_u1, c_v1 = comp_map[u1], comp_map[v1]
+
+        for j in range(i + 1, len(cross_edges)):
+            e2 = cross_edges[j]
+            u2, v2 = candidate_bridges[e2]["from"], candidate_bridges[e2]["to"]
+            c_u2, c_v2 = comp_map[u2], comp_map[v2]
+
+            # Align endpoints so (a1, a2) are in component C1 and (b1, b2) are in component C2
+            if c_u1 == c_u2 and c_v1 == c_v2:
+                a1, a2, b1, b2 = u1, u2, v1, v2
+            elif c_u1 == c_v2 and c_v1 == c_u2:
+                a1, a2, b1, b2 = u1, v2, v1, u2
+            else:
+                continue
+
+            if a1 == a2 or b1 == b2:
+                continue
+
+            key_a = (a1, a2) if a1 < a2 else (a2, a1)
+            key_b = (b1, b2) if b1 < b2 else (b2, b1)
+            e_c1 = active_edge_by_pair.get(key_a)
+            e_c2 = active_edge_by_pair.get(key_b)
+
+            if e_c1 is not None and e_c2 is not None:
+                nb = list(chromosome)
+                nb[e_c1] -= 1
+                nb[e_c2] -= 1
+                nb[e1] += 1
+                nb[e2] += 1
+                neighbors.append(nb)
+
+    # 2. Single-end bridge rewiring & 3. Direct cross-component link
+    for e_link in cross_edges:
+        u = candidate_bridges[e_link]["from"]
+        v = candidate_bridges[e_link]["to"]
+
+        for endpoint in (u, v):
+            ep_comp = comp_map[endpoint]
+            for inc_idx in _incident_indices(graph_context, endpoint, id_to_index, n):
+                if inc_idx == e_link or chromosome[inc_idx] <= 0:
+                    continue
+                other = (
+                    candidate_bridges[inc_idx]["to"]
+                    if candidate_bridges[inc_idx]["from"] == endpoint
+                    else candidate_bridges[inc_idx]["from"]
+                )
+                if comp_map.get(other) == ep_comp:
+                    nb = list(chromosome)
+                    nb[inc_idx] -= 1
+                    nb[e_link] += 1
+                    neighbors.append(nb)
+
+        # Direct link addition
+        nb_direct = list(chromosome)
+        nb_direct[e_link] += 1
+        neighbors.append(nb_direct)
+
+    return neighbors
+
+
+# ---------------------------------------------------------------------------
 # Neighborhood Generator
 # ---------------------------------------------------------------------------
 def generate_neighbors(
@@ -259,12 +408,14 @@ def generate_neighbors(
     candidate_bridges: List[dict],
     graph_context: Optional[GraphContext] = None,
     only_unbalanced: bool = True,
+    include_subnetwork_merge: bool = True,
 ) -> List[List[int]]:
     """Generate all distinct legal neighboring candidate chromosomes.
 
     Combines:
     - Operator 1: Single Gene Perturbation
-    - Operator 2: Pairwise Bridge Transfer
+    - Operator 2: Pairwise Bridge Transfer (swapping bridge directions)
+    - Operator 3: Isolated Sub-network Merge (2-opt & rewiring when disconnected)
 
     Guarantees:
     - Validates input chromosome strictly; raises InvalidChromosomeError on violations.
@@ -283,6 +434,10 @@ def generate_neighbors(
     candidates = single_gene_neighbors(chromosome) + pairwise_transfer_neighbors(
         chromosome, puzzle, candidate_bridges, graph_context, only_unbalanced=only_unbalanced
     )
+    if include_subnetwork_merge:
+        candidates = candidates + merge_subnetworks_neighbors(
+            chromosome, puzzle, candidate_bridges, graph_context
+        )
 
     for neighbor in candidates:
         key = tuple(neighbor)
@@ -317,26 +472,27 @@ def evaluate_chromosome(
     return evaluate_fitness(chromosome, puzzle, candidate_bridges, conflicts=conflicts)
 
 
-def best_improving_neighbor(
+def _best_improving_neighbor_with_count(
     chromosome: List[int],
     puzzle: dict,
     candidate_bridges: List[dict],
     graph_context: Optional[GraphContext] = None,
     conflicts: Optional[ConflictPairs] = None,
     only_unbalanced: bool = True,
-) -> Optional[Tuple[List[int], Fitness]]:
-    """Find the neighbor with strictly better (lexicographically lower) fitness than current.
-
-    Returns (best_neighbor, best_fitness) if a strict improvement exists, otherwise None.
-    """
+    current_fitness: Optional[Fitness] = None,
+) -> Tuple[Optional[Tuple[List[int], Fitness]], int]:
+    """Internal helper returning ((best_neighbor, best_fitness) | None, evaluations_count)."""
     if graph_context is None:
         graph_context = build_graph_context(puzzle, candidate_bridges)
     if conflicts is None:
         conflicts = conflict_pairs_from_graph_context(graph_context)
 
-    current_fitness = evaluate_chromosome(
-        chromosome, puzzle, candidate_bridges, conflicts=conflicts, graph_context=graph_context
-    )
+    evals = 0
+    if current_fitness is None:
+        current_fitness = evaluate_chromosome(
+            chromosome, puzzle, candidate_bridges, conflicts=conflicts, graph_context=graph_context
+        )
+        evals += 1
 
     neighbors = generate_neighbors(
         chromosome, puzzle, candidate_bridges, graph_context, only_unbalanced=only_unbalanced
@@ -349,13 +505,37 @@ def best_improving_neighbor(
         nb_fitness = evaluate_chromosome(
             nb, puzzle, candidate_bridges, conflicts=conflicts, graph_context=graph_context
         )
+        evals += 1
         if nb_fitness < best_candidate_fitness:  # strictly better
             best_candidate_fitness = nb_fitness
             best_candidate = nb
 
     if best_candidate is not None:
-        return (best_candidate, best_candidate_fitness)
-    return None
+        return (best_candidate, best_candidate_fitness), evals
+    return None, evals
+
+
+def best_improving_neighbor(
+    chromosome: List[int],
+    puzzle: dict,
+    candidate_bridges: List[dict],
+    graph_context: Optional[GraphContext] = None,
+    conflicts: Optional[ConflictPairs] = None,
+    only_unbalanced: bool = True,
+) -> Optional[Tuple[List[int], Fitness]]:
+    """Find the neighbor with strictly better (lexicographically lower) fitness than current.
+
+    Returns (best_neighbor, best_fitness) if a strict improvement exists, otherwise None.
+    """
+    result, _ = _best_improving_neighbor_with_count(
+        chromosome,
+        puzzle,
+        candidate_bridges,
+        graph_context=graph_context,
+        conflicts=conflicts,
+        only_unbalanced=only_unbalanced,
+    )
+    return result
 
 
 def hill_climb(
@@ -385,17 +565,20 @@ def hill_climb(
 
     steps = 0
     improvements = 0
+    total_evaluations = 1
 
     while steps < max_steps:
         steps += 1
-        result = best_improving_neighbor(
+        result, step_evals = _best_improving_neighbor_with_count(
             current,
             puzzle,
             candidate_bridges,
             graph_context=graph_context,
             conflicts=conflicts,
             only_unbalanced=only_unbalanced,
+            current_fitness=current_fitness,
         )
+        total_evaluations += step_evals
         if result is None:
             # Reached local optimum
             break
@@ -409,6 +592,7 @@ def hill_climb(
     stats = {
         "steps": steps,
         "improvements": improvements,
+        "evaluations": total_evaluations,
         "initial_fitness": list(initial_fitness),
         "final_fitness": list(current_fitness),
         "improved": improvements > 0,

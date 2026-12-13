@@ -36,11 +36,46 @@ export type SolveStatus =
   | "INVALID_INPUT"
   | "INVALID_RESULT";
 
+export type TracePhase =
+  | "init"
+  | "assign"
+  | "prune_upper"
+  | "prune_lower"
+  | "prune_crossing"
+  | "prune_disconnected"
+  | "backtrack"
+  | "generation"
+  | "local_search"
+  | "best_attempt"
+  | "solved";
+
+export interface TraceStep {
+  step: number;
+  phase: TracePhase;
+  label: string;
+  bridge_counts: Record<string, 0 | 1 | 2>;
+  active_edge_id?: string;
+  fitness?: [number, number, number];
+  generation?: number;
+  explored_states?: number;
+  backtracks?: number;
+}
+
+export interface SolverConfig {
+  record_trace?: boolean;
+  max_trace_steps?: number;
+  max_states?: number;
+  population_size?: number;
+  max_generations?: number;
+  seed?: number;
+}
+
 export interface SolveResult {
   status: SolveStatus;
   solution: Solution | null;
   validation_report: ValidationReport | null;
-  metrics: Record<string, number | string>;
+  metrics: Record<string, number | string | number[]>;
+  trace?: TraceStep[];
 }
 
 export interface ValidationReport {
