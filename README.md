@@ -11,9 +11,11 @@
 ---
 
 ## 🏆 حالة المشروع والإنجازات (Project Status)
-* **Python Tests:** **340 / 340 tests passed** ✅ (~0.92s)
-* **Frontend Tests:** **5 / 5 Vitest tests passed** ✅
+* **Python Tests:** **352 / 352 tests passed** ✅ (~1.08s)
+* **Frontend Tests:** **8 / 8 Vitest tests passed** ✅
 * **TypeScript Compilation:** **0 Errors** ✅ (`tsc --noEmit`)
+* **Interactive Process Replay:** مشاهدة خطوات الحل لحظياً (Play/Pause/Step/Speed) + رسم بياني لتطور الـ Fitness (`ConvergenceChart`) + تلوين الجزر والتقاطعات
+* **Official PDF 7×7 Benchmark:** اللغز الكامل (24 جزيرة، 34 جسر، جزيرة 8 بالمنتصف) مدمج كـ Preset جاهز ومختبر
 * **Sprint 2 Report:** [docs/SPRINT_2_TEST_REPORT.md](docs/SPRINT_2_TEST_REPORT.md)
 * **Sprint 3 Algorithm Comparison & Benchmarks:** [docs/ALGORITHM_COMPARISON.md](docs/ALGORITHM_COMPARISON.md)
 
@@ -36,7 +38,7 @@
 | **Core & Algorithms** | Python 3.11+ / 3.12 | خوارزميات Backtracking, GA, MA ومحرك Graph Context |
 | **API Backend** | FastAPI + Uvicorn + Pydantic | `/solve`, `/validate`, `/candidate-bridges`, `/algorithms` |
 | **Frontend UI** | React 18 + TypeScript + Vite | Clean Architecture، رسم SVG تفاعلي، ومقاييس الأداء |
-| **Testing** | Pytest (340 tests) + Vitest (5 tests) | Unit, Regression, Integration, E2E Acceptance |
+| **Testing** | Pytest (352 tests) + Vitest (8 tests) | Unit, Regression, Integration, E2E Acceptance |
 | **Tooling & PM** | Git + GitHub PRs + Trello Board | Agile/Scrum على مدار 4 Sprints |
 
 ---
@@ -99,9 +101,9 @@ hashiwokakero-solver/
 │   └── src/
 │       ├── app/                # App Shell & Global Styles
 │       ├── pages/SolverPage/   # SolverPage Coordinator, Header, Sidebar, Workspace
-│       ├── components/         # PuzzleGrid (SVG), PuzzleSettings, AlgorithmSelector, SolverPanel
-│       ├── hooks/              # usePuzzleEditor, useSolvePuzzle, useBackendHealth
-│       ├── config/             # presets.ts (P1 3x3, P2 crossing, P3 5x5), algorithms, statuses
+│       ├── components/         # PuzzleGrid (SVG), ProcessPlayer, ConvergenceChart, SolverPanel, AlgorithmSelector
+│       ├── hooks/              # usePuzzleEditor, useSolvePuzzle (with replay engine), useBackendHealth
+│       ├── config/             # presets.ts (P1 3x3, P2 cross, P3 5x5, PDF 7x7), algorithms, statuses
 │       ├── api/                # solver.api.ts, health.api.ts
 │       └── devtools/           # BackendDebugPanel (DEV-only)
 ├── docs/                       # التوثيق والتقارير الشاملة
@@ -111,7 +113,7 @@ hashiwokakero-solver/
 │   └── SYSTEM_ARCHITECTURE.md  # معمارية النظام وتدفق البيانات
 ├── scripts/                    # سكريبتات المقارنة والـ Benchmarking
 │   └── benchmark_runner.py     # المشغل التلقائي للتجارب الإحصائية
-└── tests/                      # 340 اختبار يغطي كافة أجزاء النظام
+└── tests/                      # 352 اختبار يغطي كافة أجزاء النظام ومتطلبات الـ PDF
 ```
 
 ---

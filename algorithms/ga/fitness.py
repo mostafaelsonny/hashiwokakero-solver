@@ -16,6 +16,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
 
 from algorithms.ga.chromosome import validate_chromosome
+from core.crossing_detector import get_crossing_pairs
 
 if TYPE_CHECKING:  # type hints only
     from core.models import CandidateBridge, Puzzle
@@ -29,39 +30,31 @@ def build_conflict_pairs(
 ) -> ConflictPairs:
     """Return every pair (i, j), i < j, of candidate INDICES that geometrically cross.
 
-    A horizontal (row r, cols c1..c2) and a vertical (col c, rows r1..r2) candidate
-    cross when r1 < r < r2 and c1 < c < c2 (strict: touching at endpoints is not a
-    crossing, DATA_MODEL 8.3). The result depends only on the puzzle and the
-    canonical candidate order, so compute it once per puzzle and reuse it.
+    Delegates strict geometric crossing detection to core.crossing_detector.get_crossing_pairs
+    after validating island references and orientations.
     """
-    coords = {isl["id"]: (isl["row"], isl["col"]) for isl in puzzle.get("islands", [])}
+    islands = puzzle.get("islands", [])
+    coords = {isl["id"]: (isl["row"], isl["col"]) for isl in islands}
+    id_to_index: Dict[str, int] = {}
 
-    horizontals = []  # (candidate_index, row, col_start, col_end)
-    verticals = []    # (candidate_index, col, row_start, row_end)
     for idx, bridge in enumerate(candidate_bridges):
-        start = coords.get(bridge["from"])
-        end = coords.get(bridge["to"])
-        if start is None or end is None:
+        if bridge["from"] not in coords or bridge["to"] not in coords:
             raise ValueError(
                 f"unknown_island_id: candidate {bridge['id']} references "
                 f"{bridge['from']!r} or {bridge['to']!r}"
             )
         orientation = bridge["orientation"]
-        if orientation == "horizontal":
-            horizontals.append((idx, start[0], min(start[1], end[1]), max(start[1], end[1])))
-        elif orientation == "vertical":
-            verticals.append((idx, start[1], min(start[0], end[0]), max(start[0], end[0])))
-        else:
+        if orientation not in ("horizontal", "vertical"):
             raise ValueError(
                 f"invalid_orientation: candidate {bridge['id']} has {orientation!r}"
             )
+        id_to_index[bridge["id"]] = idx
 
-    pairs: ConflictPairs = []
-    for h_idx, row, c1, c2 in horizontals:
-        for v_idx, col, r1, r2 in verticals:
-            if c1 < col < c2 and r1 < row < r2:
-                pairs.append((min(h_idx, v_idx), max(h_idx, v_idx)))
-    pairs.sort()
+    raw_pairs = get_crossing_pairs(islands, candidate_bridges)
+    pairs: ConflictPairs = sorted(
+        (min(id_to_index[a], id_to_index[b]), max(id_to_index[a], id_to_index[b]))
+        for a, b in raw_pairs
+    )
     return pairs
 
 

@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import type { CandidateBridge, Island } from "../../types";
+import type { CandidateBridge, Island, TracePhase } from "../../types";
 import "./PuzzleGrid.css";
 
 interface PuzzleGridProps {
@@ -8,6 +8,8 @@ interface PuzzleGridProps {
   islands: Island[];
   candidateBridges: CandidateBridge[];
   solvedBridgeCounts: Record<string, 0 | 1 | 2> | null;
+  activeEdgeId?: string | null;
+  activePhase?: TracePhase | null;
   onCellClick: (row: number, col: number) => void;
   onIslandRightClick: (id: string) => void;
   onIslandCycleValue: (id: string) => void;
@@ -24,6 +26,8 @@ export function PuzzleGrid({
   islands,
   candidateBridges,
   solvedBridgeCounts,
+  activeEdgeId = null,
+  activePhase = null,
   onCellClick,
   onIslandRightClick,
   onIslandCycleValue,
@@ -41,6 +45,65 @@ export function PuzzleGrid({
     [islands]
   );
 
+  // Live island degree computation when displaying a solution or solving trace
+  const actualDegrees = useMemo(() => {
+    if (!solvedBridgeCounts || candidateBridges.length === 0) return null;
+    const deg = new Map<string, number>();
+    for (const isl of islands) {
+      deg.set(isl.id, 0);
+    }
+    for (const edge of candidateBridges) {
+      const count = solvedBridgeCounts[edge.id] as number | undefined;
+      if (!count) continue;
+      deg.set(edge.from, (deg.get(edge.from) ?? 0) + count);
+      deg.set(edge.to, (deg.get(edge.to) ?? 0) + count);
+    }
+    return deg;
+  }, [islands, candidateBridges, solvedBridgeCounts]);
+
+  // Live geometric crossing detection among currently displayed bridges (highlights red in GA/MA replay)
+  const crossingEdgeIds = useMemo(() => {
+    const crossed = new Set<string>();
+    if (!solvedBridgeCounts || candidateBridges.length === 0) return crossed;
+
+    const activeHoriz: { id: string; r: number; c1: number; c2: number }[] = [];
+    const activeVert: { id: string; c: number; r1: number; r2: number }[] = [];
+
+    for (const edge of candidateBridges) {
+      const count = solvedBridgeCounts[edge.id] as number | undefined;
+      if (!count) continue;
+      const fromIsl = islandById.get(edge.from);
+      const toIsl = islandById.get(edge.to);
+      if (!fromIsl || !toIsl) continue;
+
+      if (edge.orientation === "horizontal") {
+        activeHoriz.push({
+          id: edge.id,
+          r: fromIsl.row,
+          c1: Math.min(fromIsl.col, toIsl.col),
+          c2: Math.max(fromIsl.col, toIsl.col),
+        });
+      } else {
+        activeVert.push({
+          id: edge.id,
+          c: fromIsl.col,
+          r1: Math.min(fromIsl.row, toIsl.row),
+          r2: Math.max(fromIsl.row, toIsl.row),
+        });
+      }
+    }
+
+    for (const h of activeHoriz) {
+      for (const v of activeVert) {
+        if (h.c1 < v.c && v.c < h.c2 && v.r1 < h.r && h.r < v.r2) {
+          crossed.add(h.id);
+          crossed.add(v.id);
+        }
+      }
+    }
+    return crossed;
+  }, [candidateBridges, solvedBridgeCounts, islandById]);
+
   function cellCenter(row: number, col: number): [number, number] {
     return [PADDING + col * CELL_SIZE + CELL_SIZE / 2, PADDING + row * CELL_SIZE + CELL_SIZE / 2];
   }
@@ -51,7 +114,11 @@ export function PuzzleGrid({
   if (candidateBridges.length > 0 && solvedBridgeCounts) {
     for (const edge of candidateBridges) {
       const count = solvedBridgeCounts[edge.id] as number | undefined;
-      if (!count) continue;
+      const isActiveEdge = activeEdgeId === edge.id;
+      const isPrunedEdge = isActiveEdge && activePhase?.startsWith("prune_");
+      const isBacktrackEdge = isActiveEdge && activePhase === "backtrack";
+
+      if (!count && !isPrunedEdge && !isBacktrackEdge) continue;
 
       const fromIsland = islandById.get(edge.from);
       const toIsland = islandById.get(edge.to);
@@ -60,7 +127,18 @@ export function PuzzleGrid({
       const [x1, y1] = cellCenter(fromIsland.row, fromIsland.col);
       const [x2, y2] = cellCenter(toIsland.row, toIsland.col);
 
-      if (count === 1) {
+      const isCrossing = crossingEdgeIds.has(edge.id);
+      const extraClass = isPrunedEdge
+        ? "bridge-pruned"
+        : isBacktrackEdge
+        ? "bridge-backtrack"
+        : isCrossing
+        ? "bridge-crossing"
+        : isActiveEdge && activePhase === "assign"
+        ? "bridge-active"
+        : "";
+
+      if (!count || count === 1) {
         bridgeLines.push(
           <line
             key={`bridge-${edge.id}`}
@@ -68,7 +146,7 @@ export function PuzzleGrid({
             y1={y1}
             x2={x2}
             y2={y2}
-            className="bridge-single"
+            className={`bridge-single ${extraClass}`.trim()}
           />
         );
       } else {
@@ -83,14 +161,14 @@ export function PuzzleGrid({
               y1={y1 - dy}
               x2={x2 - dx}
               y2={y2 - dy}
-              className="bridge-double"
+              className={`bridge-double ${extraClass}`.trim()}
             />
             <line
               x1={x1 + dx}
               y1={y1 + dy}
               x2={x2 + dx}
               y2={y2 + dy}
-              className="bridge-double"
+              className={`bridge-double ${extraClass}`.trim()}
             />
           </React.Fragment>
         );
@@ -170,10 +248,20 @@ export function PuzzleGrid({
           {/* Islands */}
           {islands.map((island) => {
             const [cx, cy] = cellCenter(island.row, island.col);
+            const actual = actualDegrees?.get(island.id);
+            const stateClass =
+              actual === undefined
+                ? ""
+                : actual === island.required_bridges
+                ? "island-satisfied"
+                : actual > island.required_bridges
+                ? "island-violated"
+                : "";
+
             return (
               <g
                 key={island.id}
-                className="island-group"
+                className={`island-group ${stateClass}`.trim()}
                 onClick={() => onIslandCycleValue(island.id)}
                 onContextMenu={(e) => {
                   e.preventDefault();

@@ -23,7 +23,7 @@ export function SolverHeader({
       <h1 className="app-header-title">
         <span>♟️</span> Hashiwokakero Solver
       </h1>
-      <span className="sprint-badge">Sprint 2</span>
+      <span className="sprint-badge">AI310 · v1.0</span>
 
       <BackendStatusBadge
         isConnected={isConnected}
